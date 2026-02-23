@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:nectar_ui/core/utils/colors.dart';
+import 'package:nectar_ui/features/account/account_screen.dart';
 import 'package:nectar_ui/features/cart/page/cart_screen.dart';
+import 'package:nectar_ui/features/explore/explore_screen.dart';
+import 'package:nectar_ui/features/favorite/favorite_screen.dart';
 import 'package:nectar_ui/features/home/pages/home_screen.dart';
 
 class MainAppScreen extends StatefulWidget {
@@ -13,9 +16,10 @@ class MainAppScreen extends StatefulWidget {
 class _MainAppScreenState extends State<MainAppScreen> {
   List<Widget> screen = [
     HomeScreen(),
+    ExploreScreen(),
     CartScreen(),
-    HomeScreen(),
-    CartScreen(),
+    FavoriteScreen(),
+    AccountScreen(),
   ];
 
   int currentIndex = 0;
@@ -48,12 +52,30 @@ class _MainAppScreenState extends State<MainAppScreen> {
           selectedItemColor: AppColors.primaryColor,
           unselectedItemColor: AppColors.darkColor,
           items: [
-            BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-            BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
-            BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
             BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_cart),
+              icon: Icon(Icons.shopping_bag_outlined),
+              activeIcon: Icon(Icons.shopping_bag),
+              label: 'Shop',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.explore_outlined),
+              activeIcon: Icon(Icons.explore),
+              label: 'Explore',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.shopping_cart_outlined),
+              activeIcon: Icon(Icons.shopping_cart),
               label: 'Cart',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.favorite_outline),
+              activeIcon: Icon(Icons.favorite),
+              label: 'Favorite',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.person_outline),
+              activeIcon: Icon(Icons.person),
+              label: 'Account',
             ),
           ],
         ),
