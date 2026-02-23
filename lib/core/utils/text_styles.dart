@@ -37,4 +37,16 @@ class TextStyles {
       color: color ?? AppColors.greyColor,
     );
   }
+
+  static TextStyle buttonStyle({
+    Color? color,
+    double fontSize = 18,
+    FontWeight fontWeight = FontWeight.w600,
+  }) {
+    return TextStyle(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color ?? AppColors.whiteColor,
+    );
+  }
 }

@@ -2,10 +2,38 @@ import 'package:flutter/material.dart';
 import 'package:nectar_ui/core/utils/colors.dart';
 import 'package:nectar_ui/core/widgets/main_button.dart';
 import 'package:nectar_ui/features/home/models/product_model.dart';
+import 'package:nectar_ui/core/favorites_manager.dart';
 
-class ProductDetailsScreen extends StatelessWidget {
+class ProductDetailsScreen extends StatefulWidget {
   const ProductDetailsScreen({super.key, required this.model});
   final ProductModel model;
+
+  @override
+  State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
+}
+
+class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
+  int quantity = 1;
+
+  bool get isFavorite => FavoritesManager.isFavorite(widget.model);
+
+  void toggleFavorite() {
+    FavoritesManager.toggleFavorite(widget.model);
+    setState(() {});
+
+    // Show snackbar
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isFavorite
+              ? '${widget.model.name} removed from favorites'
+              : '${widget.model.name} added to favorites',
+        ),
+        duration: Duration(seconds: 1),
+        backgroundColor: isFavorite ? Colors.red : AppColors.primaryColor,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +41,7 @@ class ProductDetailsScreen extends StatelessWidget {
       bottomNavigationBar: SafeArea(
         child: MainButton(
           margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-          text: 'Add to Cart',
+          text: 'Add to Basket',
           onPressed: () {
             showCheckoutBottomSheet(context);
           },
@@ -23,6 +51,7 @@ class ProductDetailsScreen extends StatelessWidget {
         physics: ClampingScrollPhysics(),
         child: Column(
           children: [
+            // Product Image Container
             Container(
               height: 370,
               width: double.infinity,
@@ -47,15 +76,22 @@ class ProductDetailsScreen extends StatelessWidget {
                         icon: Icon(Icons.arrow_back_ios),
                       ),
                       IconButton(
-                        onPressed: () {},
-                        icon: Icon(Icons.favorite_border_rounded),
+                        onPressed: toggleFavorite,
+                        icon: Icon(
+                          isFavorite
+                              ? Icons.favorite
+                              : Icons.favorite_border_rounded,
+                          color: isFavorite
+                              ? Colors.red
+                              : AppColors.primaryColor,
+                        ),
                       ),
                     ],
                   ),
                   Hero(
-                    tag: model.id,
+                    tag: widget.model.id,
                     child: Image.asset(
-                      model.image,
+                      widget.model.image,
                       width: 200,
                       height: 200,
                       fit: BoxFit.contain,
@@ -65,65 +101,228 @@ class ProductDetailsScreen extends StatelessWidget {
               ),
             ),
             SizedBox(height: 20),
+
+            // Product Name and Favorite
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    model.name,
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 10),
-                  Text(
-                    '\$${(model.price * model.quantity).toStringAsFixed(2)}',
-                    style: TextStyle(
-                      fontSize: 20,
-                      color: AppColors.primaryColor,
-                      fontWeight: FontWeight.w600,
+                  Expanded(
+                    child: Text(
+                      widget.model.name,
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.darkColor,
+                      ),
                     ),
                   ),
-                  SizedBox(height: 20),
-                  Divider(),
-                  SizedBox(height: 10),
-                  Theme(
-                    data: ThemeData().copyWith(
-                      dividerColor: Colors.transparent,
-                    ),
-                    child: ExpansionTile(
-                      trailing: Icon(
-                        Icons.arrow_downward_sharp,
-                        color: AppColors.primaryColor,
-                      ),
-                      title: Text(
-                        'Description',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        'See more',
-                        style: TextStyle(
-                          fontSize: 14,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-
-                      children: [
-                        Text(
-                          'This is a detailed description of the product. It provides information about the product features, benefits, and usage.This is a detailed description of the product. It provides information about the product features, benefits, and usage.This is a detailed description of the product. It provides information about the product features, benefits, and usage.This is a detailed description of the product. It provides information about the product features, benefits, and usage.This is a detailed description of the product. It provides information about the product features, benefits, and usage.This is a detailed description of the product. It provides information about the product features, benefits, and usage.',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                      ],
+                  GestureDetector(
+                    onTap: toggleFavorite,
+                    child: Icon(
+                      isFavorite ? Icons.favorite : Icons.favorite_border,
+                      color: isFavorite ? Colors.red : AppColors.greyColor,
+                      size: 28,
                     ),
                   ),
                 ],
               ),
             ),
+            SizedBox(height: 15),
+
+            // Quantity Controls and Price
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Quantity Controls
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(
+                        color: AppColors.greyColor.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          onPressed: () {
+                            if (quantity > 1) {
+                              setState(() {
+                                quantity--;
+                              });
+                            }
+                          },
+                          icon: Icon(
+                            Icons.remove,
+                            color: AppColors.primaryColor,
+                          ),
+                        ),
+                        Text(
+                          '$quantity',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.darkColor,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () {
+                            setState(() {
+                              quantity++;
+                            });
+                          },
+                          icon: Icon(Icons.add, color: AppColors.primaryColor),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Price
+                  Text(
+                    '\$${(widget.model.price * quantity).toStringAsFixed(2)}',
+                    style: TextStyle(
+                      fontSize: 24,
+                      color: AppColors.primaryColor,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 20),
+
+            // Product Details - Description
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Divider(),
+                  SizedBox(height: 10),
+                  Text(
+                    'Product Details',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.darkColor,
+                    ),
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    'This is a high-quality product that meets all your needs. Fresh and organic, perfect for your daily consumption.',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.grey[600],
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 20),
+
+            // Notifications
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Divider(),
+                  SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.notifications_outlined,
+                        color: AppColors.darkColor,
+                        size: 24,
+                      ),
+                      SizedBox(width: 10),
+                      Text(
+                        'Notifications',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.darkColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    'Get notified about price drops and availability',
+                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 20),
+
+            // Reviews
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Divider(),
+                  SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.star, color: Colors.amber, size: 24),
+                          SizedBox(width: 10),
+                          Text(
+                            'Reviews',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.darkColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        '(125 Reviews)',
+                        style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 10),
+                  Row(
+                    children: [
+                      ...List.generate(
+                        5,
+                        (index) =>
+                            Icon(Icons.star, color: Colors.amber, size: 20),
+                      ),
+                      SizedBox(width: 10),
+                      Text(
+                        '4.8',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.darkColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    'Great product! Highly recommended for everyone.',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey[600],
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 100),
           ],
         ),
       ),
@@ -146,6 +345,7 @@ class ProductDetailsScreen extends StatelessWidget {
             color: AppColors.accentColor,
           ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -167,150 +367,68 @@ class ProductDetailsScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Total Price',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                    'Product',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   Text(
-                    '\$${(model.price * model.quantity).toStringAsFixed(2)}',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: AppColors.primaryColor,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    widget.model.name,
+                    style: TextStyle(fontSize: 16, color: Colors.grey[700]),
                   ),
                 ],
               ),
-              SizedBox(height: 20),
+              SizedBox(height: 15),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Quantity',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  Text(
+                    '$quantity',
+                    style: TextStyle(fontSize: 16, color: Colors.grey[700]),
+                  ),
+                ],
+              ),
+              SizedBox(height: 15),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Price',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  Text(
+                    '\$${widget.model.price.toStringAsFixed(2)}',
+                    style: TextStyle(fontSize: 16, color: Colors.grey[700]),
+                  ),
+                ],
+              ),
+              SizedBox(height: 15),
+              Divider(),
+              SizedBox(height: 15),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     'Total Price',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   Text(
-                    '\$${(model.price * model.quantity).toStringAsFixed(2)}',
+                    '\$${(widget.model.price * quantity).toStringAsFixed(2)}',
                     style: TextStyle(
                       fontSize: 18,
                       color: AppColors.primaryColor,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Total Price',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                  ),
-                  Text(
-                    '\$${(model.price * model.quantity).toStringAsFixed(2)}',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: AppColors.primaryColor,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Total Price',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                  ),
-                  Text(
-                    '\$${(model.price * model.quantity).toStringAsFixed(2)}',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: AppColors.primaryColor,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Total Price',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                  ),
-                  Text(
-                    '\$${(model.price * model.quantity).toStringAsFixed(2)}',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: AppColors.primaryColor,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Total Price',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                  ),
-                  Text(
-                    '\$${(model.price * model.quantity).toStringAsFixed(2)}',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: AppColors.primaryColor,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Total Price',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                  ),
-                  Text(
-                    '\$${(model.price * model.quantity).toStringAsFixed(2)}',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: AppColors.primaryColor,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Total Price',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                  ),
-                  Text(
-                    '\$${(model.price * model.quantity).toStringAsFixed(2)}',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: AppColors.primaryColor,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 20),
+              SizedBox(height: 25),
               MainButton(
                 text: 'Proceed to Checkout',
                 onPressed: () {
-                  // Handle checkout action
+                  Navigator.pop(context);
                 },
                 height: 55,
                 width: double.infinity,

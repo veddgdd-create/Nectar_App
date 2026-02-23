@@ -8,6 +8,7 @@ import 'package:nectar_ui/core/utils/colors.dart';
 import 'package:nectar_ui/core/widgets/custom_password_field.dart';
 import 'package:nectar_ui/core/widgets/custom_text_field.dart';
 import 'package:nectar_ui/core/widgets/main_button.dart';
+import 'package:nectar_ui/features/auth/pages/reset_password.dart';
 import 'package:nectar_ui/features/auth/pages/signup_screen.dart';
 import 'package:nectar_ui/features/main/main_app_screen.dart';
 
@@ -100,7 +101,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       TextButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ResetPassword(),
+                            ),
+                          );
+                        },
                         child: Text(
                           'Forgot Password?',
                           style: TextStyle(color: AppColors.darkColor),
